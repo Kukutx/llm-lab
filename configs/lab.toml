@@ -1,0 +1,18 @@
+# Shared defaults. Put machine-specific paths in configs/lab.local.toml (not committed);
+# scripts/setup.ps1 writes it. Any key can also be overridden with LLMLAB_<KEY> environment variables.
+
+[server]
+base_url = "http://127.0.0.1:1234"   # LM Studio server (`lms server start`)
+api_key = "lm-studio"                # only checked if you enable authentication in LM Studio
+request_timeout = 600
+
+[paths]
+workspace = "workspace"
+lms = "lms"
+train_python = ""     # python of the training venv (torch + transformers + peft)
+convert_python = ""   # python of the GGUF converter venv
+llama_cpp_dir = ""    # folder with convert_hf_to_gguf.py and llama-quantize
+
+[models]
+chat = "gemma-4-e4b"                  # default model for chat / rag ask
+embedding = "text-embedding-bge-m3"   # multilingual embedding model for RAG

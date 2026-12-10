@@ -1,0 +1,15 @@
+.venv*/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+
+# Local state: model weights, runs, indexes, downloaded tools
+workspace/
+tools/
+configs/lab.local.toml
+*.gguf
+*.safetensors

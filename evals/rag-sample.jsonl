@@ -1,0 +1,20 @@
+{"q": "QLoRA 和 LoRA 在显存上的区别是什么？", "source": "v6-manual"}
+{"q": "为什么 Ollama 导入 GGUF 时不会进行量化？", "source": "v6"}
+{"q": "什么是 chat template，训练时模板错了会怎样？", "source": "v6-manual"}
+{"q": "DPO 偏好优化需要什么样的数据？", "source": "v6-manual"}
+{"q": "激活校验与提交之间的竞态窗口是哪个发现？", "source": "v6-audit-round3"}
+{"q": "父进程崩溃后子进程还在写文件的问题怎么验收？", "source": "v6-audit-round3"}
+{"q": "Clopper-Pearson interval for one sample with 100% accuracy", "source": "v6-audit-round3"}
+{"q": "CompositeBackend 如何单独替换训练阶段？", "source": "v6-engineering"}
+{"q": "WebUI 的 API 有哪些接口？", "source": "v6"}
+{"q": "Which NFC standards does the reader service poll?", "source": "tagverity-architecture"}
+{"q": "How is FeliCa polling constrained on iOS?", "source": "tagverity-architecture"}
+{"q": "What does TagAssessment return?", "source": "tagverity-architecture"}
+{"q": "Quali tecnologie usa RoomRover per l'autenticazione?", "source": "roomrover"}
+{"q": "In quanto tempo è stato completato il progetto di prenotazione sale?", "source": "roomrover"}
+{"q": "Q4_K_M 和 Q8_0 应该从哪个中间产物量化？", "source": "v6"}
+{"q": "How should I choose between Q4_K_M, Q5_K_M and Q8_0?", "source": "v6"}
+{"q": "训练时如何检查 completion mask？", "source": "v6-manual"}
+{"q": "RAG 中 embedding 模型更换后索引怎么处理？", "source": "v6-manual"}
+{"q": "Where does TagVerity keep diagnostics and are they redacted?", "source": "tagverity"}
+{"q": "回滚是如何实现的，会不会覆盖 Ollama 标签？", "source": "v6"}

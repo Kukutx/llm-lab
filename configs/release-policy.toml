@@ -1,0 +1,19 @@
+# Release policy: what a fine-tuned run must show before `llmlab activate` will switch to it.
+# Kept apart from experiment configs on purpose, so an experiment cannot loosen its own gate.
+# Every check is recomputed from raw outputs at activation time.
+
+min_items = 50                    # fewer items cannot support a claim either way
+min_accuracy = 0.0                # per-suite floor; set per suite below
+min_gain = 0.0                    # candidate minus baseline on target suites
+require_significant_gain = true   # exact McNemar test on paired items
+alpha = 0.05
+
+# Per-suite overrides. A suite with `max_drop` is a guard (general ability that must not regress):
+# the lower bound of the 95% interval of (candidate - baseline) must stay above -max_drop.
+[suites.extract]
+min_accuracy = 0.80
+min_gain = 0.10
+
+[suites.general]
+min_items = 30
+max_drop = 0.15

@@ -1,0 +1,41 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "llmlab"
+version = "0.7.0"
+description = "Local LLM lab: benchmark, evaluate, retrieve and fine-tune small models on one workstation, served through LM Studio."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+# torch is installed separately from the index that matches the accelerator (see scripts/setup.ps1).
+train = [
+    "transformers>=5.0",
+    "peft>=0.18",
+    "safetensors>=0.6",
+    "huggingface_hub>=1.0",
+]
+dev = ["pytest>=9", "ruff>=0.15"]
+
+[project.scripts]
+llmlab = "llmlab.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/llmlab"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["integration: needs LM Studio, model weights or a training environment"]
+addopts = "-m 'not integration'"
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501"]
