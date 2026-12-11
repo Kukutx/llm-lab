@@ -1,0 +1,23 @@
+version: 2
+updates:
+  # pyproject.toml 里的可选依赖（train、dev）。torch 按显卡单独装，不在这里。
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    # 新版本发布满 7 天才提 PR，被投毒的版本通常在这之前就被发现撤下；安全更新不受影响。
+    cooldown:
+      default-days: 7
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
