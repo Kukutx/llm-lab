@@ -4,7 +4,7 @@
 
 示例结果：Qwen3-0.6B 在笔记本核显上微调 24 分钟，三语订单抽取从 30.0% 提到 99.2%，通用能力没有下降。模型在 [kukutx/qwen3-0.6b-order-extract](https://huggingface.co/kukutx/qwen3-0.6b-order-extract)，数据在 [kukutx/order-extract-multilingual](https://huggingface.co/datasets/kukutx/order-extract-multilingual)。
 
-这是对 ChatGPT 生成的 LLM Lab V6 的重写，不是在原代码上修补。V6 三轮审计指出的问题在这里怎么处理、哪些还没做，见 [docs/v6-audit-mapping.md](docs/v6-audit-mapping.md)；本机实测数据见 [docs/this-machine.md](docs/this-machine.md)。
+这是对 ChatGPT 生成的 LLM Lab V6 的重写，不是在原代码上修补。V6 三轮审计指出的问题在这里怎么处理、哪些还没做，见 [docs/v6-audit-mapping.md](docs/v6-audit-mapping.md)；本机实测数据见 [docs/this-machine.md](docs/this-machine.md)；在另一台带 RTX 4060 Ti 的机器上远程跑（训练快约 50 倍）见 [docs/remote-gpu.md](docs/remote-gpu.md)。
 
 ## 能做什么
 
@@ -21,6 +21,7 @@
 | `llmlab assess/activate/active` | 按独立的发布策略审核、切换、回滚当前模型 |
 | `llmlab publish` | 把通过审核的模型（GGUF、LoRA、评估原始记录、模型卡）和数据集上传到 Hugging Face |
 | `scripts/npu_check.py` | 用 OpenVINO 在 Intel NPU 上跑同一套评估（LM Studio 不支持 NPU） |
+| `scripts/remote.ps1` | 把以上命令送到局域网里另一台有 NVIDIA 显卡的机器（WSL）上跑，长任务挂在 systemd 下，断开不影响 |
 
 ## 安装
 

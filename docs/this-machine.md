@@ -90,9 +90,9 @@ LM Studio 用不了 NPU，要走 OpenVINO GenAI 2026.5（`scripts/npu_check.py`�
 
 | 不适合 | 改用 |
 | --- | --- |
-| 4B 以上的微调、QLoRA | Kaggle 免费 T4，或 Hugging Face Jobs（按小时计费，不需要 Pro）；训练完把 LoRA 下载回来，本地合并、量化、评估 |
-| 9B 级模型日常对话 | 能跑但慢；或者把 9B 换成 4B |
-| Qwen3.5 系列微调 | 等 Intel GPU 上有线性注意力内核，或在 NVIDIA GPU 上训练 |
+| 4B 以上的微调、QLoRA | 局域网里有 NVIDIA 显卡的机器（[remote-gpu.md](remote-gpu.md)），没有就用 Kaggle 免费 T4 或 Hugging Face Jobs |
+| 9B 级模型日常对话 | 同上，RTX 4060 Ti 上 9B 约 44 tok/s |
+| Qwen3.5 系列微调 | 在 NVIDIA GPU 上训练（Intel GPU 上没有线性注意力内核） |
 
 ## 复现
 
