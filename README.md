@@ -1,39 +1,41 @@
 # llm-lab
 
-在一台 Windows 工作站上做本地大模型实验：测速、评估、检索问答，以及小模型 LoRA 微调到部署的完整流程。推理统一走 LM Studio，训练用 PyTorch（NVIDIA CUDA、Intel XPU、Apple MPS 或 CPU 都可以）。
+**English** · [简体中文](README.zh-CN.md)
 
-示例结果：Qwen3-0.6B 在笔记本核显上微调 24 分钟，三语订单抽取从 30.0% 提到 99.2%，通用能力没有下降。模型在 [kukutx/qwen3-0.6b-order-extract](https://huggingface.co/kukutx/qwen3-0.6b-order-extract)，数据在 [kukutx/order-extract-multilingual](https://huggingface.co/datasets/kukutx/order-extract-multilingual)。
+Local LLM experiments on one Windows workstation: speed benchmarks, evaluation, retrieval-augmented Q&A, and the full path from LoRA fine-tuning of a small model to deployment. All inference goes through LM Studio; training uses PyTorch (NVIDIA CUDA, Intel XPU, Apple MPS or CPU all work).
 
-这是对 ChatGPT 生成的 LLM Lab V6 的重写，不是在原代码上修补。V6 三轮审计指出的问题在这里怎么处理、哪些还没做，见 [docs/v6-audit-mapping.md](docs/v6-audit-mapping.md)；本机实测数据见 [docs/this-machine.md](docs/this-machine.md)；在另一台带 RTX 4060 Ti 的机器上远程跑（训练快约 50 倍）见 [docs/remote-gpu.md](docs/remote-gpu.md)。
+Example result: Qwen3-0.6B was fine-tuned for 24 minutes on a laptop's integrated GPU; trilingual order extraction went from 30.0% to 99.2% with no drop in general ability. The model is at [kukutx/qwen3-0.6b-order-extract](https://huggingface.co/kukutx/qwen3-0.6b-order-extract) and the data at [kukutx/order-extract-multilingual](https://huggingface.co/datasets/kukutx/order-extract-multilingual).
 
-## 能做什么
+This is a rewrite of the ChatGPT-generated LLM Lab V6, not a patch on the original code. For how the problems raised by three rounds of V6 audits are handled here, and which are still open, see [docs/v6-audit-mapping.md](docs/v6-audit-mapping.md) (Chinese); for numbers measured on this machine see [docs/this-machine.md](docs/this-machine.md) (Chinese); for running remotely on another machine with an RTX 4060 Ti (training is about 50 times faster) see [docs/remote-gpu.md](docs/remote-gpu.md) (Chinese).
 
-| 命令 | 作用 |
+## What it does
+
+| Command | Purpose |
 | --- | --- |
-| `llmlab doctor` | 探测 CPU/GPU/NPU、内存、LM Studio 里的模型、训练环境和 llama.cpp 工具，只读不装 |
-| `llmlab models` / `chat` | 列出模型、单轮对话（`--model active` 用已发布的微调模型） |
-| `llmlab bench <model>` | 测解码速度、首 token 时间、预填充速度（取 LM Studio 返回的统计） |
-| `llmlab eval <suite>` | 跑评估集，保存每条原始输出、模型身份和解码参数，给出 95% 置信区间 |
-| `llmlab compare` | 两份报告在同一评估集上的配对比较（差值区间 + McNemar 检验） |
-| `llmlab rag add/search/ask/eval` | 本地检索：LM Studio 做向量，SQLite 存储，向量 + 全文混合排序，回答带引用 |
-| `llmlab data demo/check` | 生成示例任务；检查数据重复、分组泄漏、训练集与评估集重叠 |
-| `llmlab run <experiment>` | LoRA 微调 → 合并 → GGUF → 量化 → 导入 LM Studio → 与基座对照评估 |
-| `llmlab assess/activate/active` | 按独立的发布策略审核、切换、回滚当前模型 |
-| `llmlab publish` | 把通过审核的模型（GGUF、LoRA、评估原始记录、模型卡）和数据集上传到 Hugging Face |
-| `scripts/npu_check.py` | 用 OpenVINO 在 Intel NPU 上跑同一套评估（LM Studio 不支持 NPU） |
-| `scripts/remote.ps1` | 把以上命令送到局域网里另一台有 NVIDIA 显卡的机器（WSL）上跑，长任务挂在 systemd 下，断开不影响 |
+| `llmlab doctor` | Detect CPU/GPU/NPU, memory, models in LM Studio, the training environment and llama.cpp tools; read-only, installs nothing |
+| `llmlab models` / `chat` | List models, single-turn chat (`--model active` uses the released fine-tuned model) |
+| `llmlab bench <model>` | Measure decoding speed, time to first token and prefill speed (from the statistics LM Studio returns) |
+| `llmlab eval <suite>` | Run an evaluation suite, saving every raw output, the model identity and decoding parameters, with a 95% confidence interval |
+| `llmlab compare` | Paired comparison of two reports on the same suite (interval of the difference + McNemar test) |
+| `llmlab rag add/search/ask/eval` | Local retrieval: LM Studio for embeddings, SQLite for storage, hybrid vector + full-text ranking, answers with citations |
+| `llmlab data demo/check` | Generate the example task; check the data for duplicates, group leakage and overlap between training and evaluation sets |
+| `llmlab run <experiment>` | LoRA fine-tune → merge → GGUF → quantize → import into LM Studio → evaluate against the base model |
+| `llmlab assess/activate/active` | Review, switch and roll back the current model under a separate release policy |
+| `llmlab publish` | Upload an approved model (GGUF, LoRA, raw evaluation records, model card) and the dataset to Hugging Face |
+| `scripts/npu_check.py` | Run the same evaluation on the Intel NPU with OpenVINO (LM Studio does not support the NPU) |
+| `scripts/remote.ps1` | Send the commands above to another machine on the local network with an NVIDIA card (WSL); long jobs run under systemd and survive a disconnect |
 
-## 安装
+## Installation
 
-前提：Windows 11，Python 3.11+，[LM Studio](https://lmstudio.ai) 0.4 以上并打开本地服务（`lms server start`）。
+Requirements: Windows 11, Python 3.11+, [LM Studio](https://lmstudio.ai) 0.4 or later with the local server running (`lms server start`).
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\setup.ps1     # 自动识别 cuda / xpu / cpu
+powershell -ExecutionPolicy Bypass -File scripts\setup.ps1     # detects cuda / xpu / cpu
 ```
 
-脚本会建两个虚拟环境（`.venv-train` 训练、`.venv-convert` GGUF 转换），下载固定版本的 llama.cpp 到 `tools\`，并写出本机配置 `configs\lab.local.toml`（不提交）。只用推理、评估和检索时，核心包没有第三方依赖，`pip install -e .` 即可。
+The script creates two virtual environments (`.venv-train` for training, `.venv-convert` for GGUF conversion), downloads a pinned version of llama.cpp into `tools\`, and writes the configuration of this machine to `configs\lab.local.toml` (not committed). If you only need inference, evaluation and retrieval, the core package has no third-party dependencies and `pip install -e .` is enough.
 
-## 快速上手
+## Quick start
 
 ```powershell
 $env:PYTHONUTF8 = "1"
@@ -41,84 +43,84 @@ $env:PYTHONUTF8 = "1"
 .venv-train\Scripts\python.exe -m llmlab bench gemma-4-e4b
 .venv-train\Scripts\python.exe -m llmlab eval evals\general.jsonl --model gemma-4-e4b
 
-# 检索问答：把自己的笔记或文档建成索引
+# Retrieval Q&A: index your own notes or documents
 .venv-train\Scripts\python.exe -m llmlab rag add D:\notes
 .venv-train\Scripts\python.exe -m llmlab rag ask "LoRA 和 QLoRA 的区别是什么？"
 ```
 
-## 微调流程
+## Fine-tuning workflow
 
 ```powershell
-.venv-train\Scripts\python.exe scripts\download_model.py Qwen/Qwen3-0.6B   # 固定 commit，记录许可证和文件哈希
-.venv-train\Scripts\python.exe -m llmlab data demo                       # 意/英/中三语订单抽取任务
+.venv-train\Scripts\python.exe scripts\download_model.py Qwen/Qwen3-0.6B   # pins the commit, records license and file hashes
+.venv-train\Scripts\python.exe -m llmlab data demo                       # order extraction task in Italian/English/Chinese
 .venv-train\Scripts\python.exe -m llmlab run configs\experiments\qwen3-0.6b-extract.toml
 .venv-train\Scripts\python.exe -m llmlab assess qwen3-0.6b-extract-002
 .venv-train\Scripts\python.exe -m llmlab activate qwen3-0.6b-extract-002
 .venv-train\Scripts\python.exe -m llmlab chat "Ordine del 03/02/2026: cliente Anna Rossi (Milano), 12 pezzi a 4,50 €" --model active --no-reasoning
 ```
 
-`run` 依次执行这些阶段，每个阶段的产物和哈希记在 `workspace\runs\<id>\status.json`：
+`run` goes through these stages in order; the outputs and hashes of each are recorded in `workspace\runs\<id>\status.json`:
 
-1. `check`：校验数据，拒绝重复问题、跨集合分组和评估集泄漏；记录基座的文件哈希。
-2. `train`：LoRA 微调，只对最后一条 assistant 回复计算损失；开训前逐条检查掩码与回答文本一致。
-3. `merge`：把 LoRA 合并回基座，保存 safetensors。
-4. `convert` / `quantize`：用固定版本的 llama.cpp 转 F16 GGUF，再量化（默认 Q8_0）。
-5. `baseline`：未微调的基座走同样的转换、量化和推理引擎，作为对照；结果按基座哈希缓存。
-6. `deploy`：硬链接导入 LM Studio（不占第二份磁盘），核对实际服务的文件哈希。
-7. `evaluate`：同一评估集、同一解码参数，对比微调前后。
+1. `check`: validate the data, rejecting duplicate questions, groups that cross splits and leakage from the evaluation set; record the file hashes of the base model.
+2. `train`: LoRA fine-tuning, with the loss computed only on the last assistant reply; before training starts, every item is checked to make sure the mask matches the answer text.
+3. `merge`: merge the LoRA back into the base model and save safetensors.
+4. `convert` / `quantize`: convert to F16 GGUF with a pinned version of llama.cpp, then quantize (Q8_0 by default).
+5. `baseline`: put the untuned base model through the same conversion, quantization and inference engine as a control; results are cached by base model hash.
+6. `deploy`: import into LM Studio by hard link (no second copy on disk) and verify the hash of the file actually served.
+7. `evaluate`: same evaluation suite, same decoding parameters, before and after fine-tuning.
 
-中断后用 `--resume` 继续：产物哈希仍一致的阶段会跳过。训练和转换是子进程，主进程退出时操作系统会结束它们（Windows 用 Job Object，Linux 用 PDEATHSIG），不会留下继续写文件的孤儿进程。
+After an interruption, continue with `--resume`: stages whose output hashes still match are skipped. Training and conversion are child processes that the operating system ends when the main process exits (Job Object on Windows, PDEATHSIG on Linux), so no orphan processes are left writing files.
 
-## 发布与回滚
+## Release and rollback
 
-发布策略在 [configs/release-policy.toml](configs/release-policy.toml)，和实验配置分开，实验改不了自己的门槛。`assess` 和 `activate` 每次都从原始输出重新评分、重新计算哈希和对照，不读取报告里存的结论：
+The release policy is in [configs/release-policy.toml](configs/release-policy.toml), separate from the experiment configs, so an experiment cannot change its own gate. Every time, `assess` and `activate` re-score from the raw outputs and recompute hashes and comparisons; they do not read the conclusions stored in reports:
 
-- 目标评估集：准确率下限、相对基座的提升下限，以及提升须显著（配对 McNemar 检验）。
-- 守护评估集（通用能力）：变化量 95% 区间的下界不能低于 `-max_drop`。
-- 样本数下限；不能有报错或截断；回复里出现工具调用一律判错。
-- LM Studio 实际加载的 GGUF 与评估时的文件哈希一致。
+- Target suites: a minimum accuracy, a minimum gain over the base model, and the gain must be significant (paired McNemar test).
+- Guard suites (general ability): the lower bound of the 95% interval of the change must not be below `-max_drop`.
+- A minimum number of items; no errors or truncation; a tool call in a reply always counts as wrong.
+- The GGUF that LM Studio actually loads has the same hash as the file that was evaluated.
 
-上传：先 `hf auth login`，再
+To upload, run `hf auth login` first, then
 
 ```powershell
 .venv-train\Scripts\python.exe -m llmlab publish --run-id qwen3-0.6b-extract-002 --repo <user>/<model> --dataset <user>/<dataset>
 ```
 
-只有通过审核的 run 才能上传；模型卡里的数字从审核结果生成。
+Only approved runs can be uploaded; the numbers in the model card are generated from the review result.
 
-`activate <旧 run>` 就是回滚，同样按当前策略重新审核。`active.json` 记录批准时的策略摘要，`releases.jsonl` 记录每次切换。
+`activate <older run>` is the rollback, and it is reviewed again under the current policy. `active.json` records the digest of the policy at approval time, and `releases.jsonl` records every switch.
 
-## 评估集格式
+## Evaluation suite format
 
-`evals\*.jsonl`，每行一题：
+`evals\*.jsonl`, one question per line:
 
 ```json
 {"id": "q1", "messages": [{"role": "user", "content": "12*13=? Answer with the number only."}],
  "expected": 156, "scorer": "number", "tags": ["math"], "max_tokens": 64}
 ```
 
-评分方式：`exact`、`number`（取最后一个数）、`json`（解析后整体相等）、`contains`、`regex`、`choice`（选项字母）。都是确定性规则，不用模型打分。
+Scorers: `exact`, `number` (takes the last number), `json` (equal as a whole after parsing), `contains`, `regex`, `choice` (option letter). All are deterministic rules; no model does the scoring.
 
-## 目录
+## Layout
 
 ```text
-src/llmlab/          核心包（推理、评估、检索部分只用标准库）
-src/llmlab/train/    在训练环境里运行的 sft.py、merge.py
-configs/             lab.toml（共享默认）、release-policy.toml、experiments/
-evals/               评估集
-scripts/             setup.ps1、download_model.py、npu_check.py
-tests/               pytest；一个本地假服务模拟 LM Studio
-workspace/           模型、数据、运行记录、索引（不提交）
-tools/               llama.cpp（不提交）
+src/llmlab/          core package (inference, evaluation and retrieval use only the standard library)
+src/llmlab/train/    sft.py and merge.py, run inside the training environment
+configs/             lab.toml (shared defaults), release-policy.toml, experiments/
+evals/               evaluation suites
+scripts/             setup.ps1, download_model.py, npu_check.py
+tests/               pytest; a local fake server simulates LM Studio
+workspace/           models, data, run records, indexes (not committed)
+tools/               llama.cpp (not committed)
 ```
 
-## 测试
+## Tests
 
 ```powershell
 .venv-train\Scripts\python.exe -m pytest -q
 .venv-train\Scripts\python.exe -m ruff check src tests
 ```
 
-## 许可证
+## License
 
-MIT。下载的模型各有自己的许可证，`download_model.py` 会记到 `source_manifest.json`。
+MIT. Downloaded models have their own licenses, which `download_model.py` records in `source_manifest.json`.
