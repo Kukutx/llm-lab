@@ -1,11 +1,11 @@
 version: 2
 updates:
-  # pyproject.toml 里的可选依赖（train、dev）。torch 按显卡单独装，不在这里。
+  # Optional dependencies in pyproject.toml (train, dev). torch is installed separately to match the graphics card and is not listed here.
   - package-ecosystem: pip
     directory: /
     schedule:
       interval: weekly
-    # 新版本发布满 7 天才提 PR，被投毒的版本通常在这之前就被发现撤下；安全更新不受影响。
+    # Open a PR only once a release is 7 days old: poisoned versions are usually found and pulled before then. Security updates are not affected.
     cooldown:
       default-days: 7
     groups:
